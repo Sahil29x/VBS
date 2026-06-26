@@ -11,4 +11,3 @@ public class Vbs1Application {
 	}
 
 }
-	
