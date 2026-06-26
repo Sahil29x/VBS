@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="VBS Secure Customer Dashboard - Premium Glass-morphism interface for managing virtual banking, transfers, and real-time financial trends.">
+    <title>VBS Dashboard | Secure Personal Banking</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* --- BRANDING & GLASS-MORPHISM IDENTITY --- */
+        :root {
+            --vbs-primary: #0f172a;    /* Slate */
+            --vbs-accent: #3b82f6;     /* Cobalt Blue */
+            --vbs-success: #10b981;    /* Emerald */
+            --vbs-danger: #ef4444;     /* Red */
+            --vbs-text: #1e293b;
+            /* Glass colors */
+            --glass-white: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --vbs-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top left, #f8fafc, #e2e8f0);
+            color: var(--vbs-text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Semantic Header */
+        header {
+            background: var(--vbs-primary);
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .vbs-logo h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.025em; }
+        .vbs-logo span { color: var(--vbs-accent); }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1.25rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover { background: var(--vbs-danger); border-color: var(--vbs-danger); }
+
+        /* Main Layout */
+        main {
+            max-width: 900px;
+            margin: 2.5rem auto;
+            padding: 0 1.25rem;
+        }
+
+        .dashboard-intro {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .dashboard-intro h2 { font-size: 2rem; color: var(--vbs-primary); margin-bottom: 0.5rem; font-weight: 800; }
+        .dashboard-intro p { color: #64748b; font-size: 0.875rem; font-weight: 600; }
+
+        /* Glass Balance Card */
+        .balance-card {
+            background: var(--vbs-primary);
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 1.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.3);
+            border-bottom: 4px solid var(--vbs-accent);
+        }
+
+        .balance-card p { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; opacity: 0.7; margin-bottom: 0.75rem; font-weight: 700; }
+        .balance-amount { font-size: 3.5rem; font-weight: 800; }
+
+        /* Glass Chart Card */
+        .chart-card {
+            background: var(--glass-white);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            box-shadow: var(--vbs-shadow);
+            margin-bottom: 2rem;
+            height: 350px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-card h3 {
+            font-size: 0.875rem;
+            color: var(--vbs-primary);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 800;
+        }
+
+        #vbsTrendChart {
+            max-height: 250px !important;
+            width: 100% !important;
+        }
+
+        /* Glass Actions Grid */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .btn {
+            padding: 1.5rem 1rem;
+            border: 1px solid var(--glass-border);
+            border-radius: 1.25rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--glass-white);
+            backdrop-filter: blur(8px);
+            color: var(--vbs-primary);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-5px);
+            background: white;
+            box-shadow: 0 15px 30px -10px rgba(0,0,0,0.1);
+        }
+
+        .btn-withdraw { border-bottom: 4px solid var(--vbs-danger); }
+        .btn-deposit { border-bottom: 4px solid var(--vbs-success); }
+        .btn-transfer { border-bottom: 4px solid var(--vbs-accent); }
+        .btn-utility { border-bottom: 4px solid #94a3b8; }
+
+        /* Messaging */
+        .message {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+            display: none;
+            font-weight: 700;
+            text-align: center;
+            box-shadow: var(--vbs-shadow);
+        }
+        .message.success { display: block; background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .message.error { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+        /* Glass Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(6px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal.show { display: flex; }
+        .modal-content {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+
+        .modal-header { font-size: 1.25rem; font-weight: 800; margin-bottom: 1.5rem; color: var(--vbs-primary); }
+
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; font-size: 0.8125rem; font-weight: 700; margin-bottom: 0.5rem; color: #64748b; text-transform: uppercase; }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            background: #f8fafc;
+        }
+
+        .modal-btns { display: flex; gap: 0.75rem; margin-top: 2rem; }
+        .btn-submit { background: var(--vbs-primary); color: white; flex: 2; padding: 0.875rem; border-radius: 0.75rem; font-weight: 700; border: none; cursor: pointer; }
+        .btn-cancel { background: #f1f5f9; color: #475569; flex: 1; padding: 0.875rem; border-radius: 0.75rem; font-weight: 600; border: none; cursor: pointer; }
+
+        @media (max-width: 600px) {
+            .actions-grid { grid-template-columns: repeat(2, 1fr); }
+            .balance-amount { font-size: 2.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="vbs-logo">
+        <h1>VBS<span> ONLINE</span></h1>
+    </div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+</header>
+
+<main>
+    <section class="dashboard-intro">
+        <h2 id="welcomeText">Welcome</h2>
+        <p>SECURE ACCOUNT ID: <strong><span id="userId">-</span></strong></p>
+    </section>
+
+    <div id="dashMessage" class="message"></div>
+
+    <section class="balance-card">
+        <p>Liquid Funds Available</p>
+        <div class="balance-amount">₹ <span id="balance">0.00</span></div>
+    </section>
+
+    <section class="chart-card">
+        <h3>Performance Insights</h3>
+        <canvas id="vbsTrendChart"></canvas>
+    </section>
+
+    <nav class="actions-grid">
+        <button class="btn btn-withdraw" onclick="openWithdrawModal()">
+            <span>Withdraw</span>
+        </button>
+        <button class="btn btn-deposit" onclick="openDepositModal()">
+            <span>Deposit</span>
+        </button>
+        <button class="btn btn-transfer" onclick="openTransferModal()">
+            <span>Transfer</span>
+        </button>
+        <button class="btn btn-utility" onclick="goToPassbook()">
+            <span>Passbook</span>
+        </button>
+        <button class="btn btn-utility" onclick="openUpdateModal()">
+            <span>Settings</span>
+        </button>
+    </nav>
+</main>
+
+<div id="withdrawModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">Withdrawal</div>
+        <form id="withdrawForm">
+            <div class="form-group"><label>Value (INR)</label><input type="number" id="withdrawAmount" step="0.01" min="0" required></div>
+            <div class="modal-btns">
+                <button type="button" class="btn-cancel" onclick="closeWithdrawModal()">Cancel</button>
+                <button type="submit" class="btn-submit">Process</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="depositModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">Quick Deposit</div>
+        <form id="depositForm">
+            <div class="form-group"><label>Value (INR)</label><input type="number" id="depositAmount" step="0.01" min="0" required></div>
+            <div class="modal-btns">
+                <button type="button" class="btn-cancel" onclick="closeDepositModal()">Cancel</button>
+                <button type="submit" class="btn-submit">Confirm</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="transferModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">Internal Transfer</div>
+        <form id="transferForm">
+            <div class="form-group"><label>Recipient Username</label><input type="text" id="transferUsername" required></div>
+            <div class="form-group"><label>Value (INR)</label><input type="number" id="transferAmount" step="0.01" min="0" required></div>
+            <div class="modal-btns">
+                <button type="button" class="btn-cancel" onclick="closeTransferModal()">Cancel</button>
+                <button type="submit" class="btn-submit">Send Funds</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="updateModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">Security Settings</div>
+        <form id="updateForm">
+            <div class="form-group">
+                <label>Authorized Field</label>
+                <select id="updateKey" required>
+                    <option value="name">Display Name</option>
+                    <option value="password">System Password</option>
+                    <option value="email">Contact Email</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Updated Value</label><input type="text" id="updateValue" required></div>
+            <div class="modal-btns">
+                <button type="button" class="btn-cancel" onclick="closeUpdateModal()">Cancel</button>
+                <button type="submit" class="btn-submit">Update Ledger</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    /* --- STRICT VBS BACKEND LOGIC PRESERVATION --- */
+    const API_URL = 'http://localhost:8081';
+    let userId = null;
+    let role = 'customer';
+    let vbsChart = null;
+
+    function getUserIdFromURL() {
+        const params = new URLSearchParams(window.location.search);
+        userId = params.get('id');
+        role = params.get('role') || 'customer';
+        if (!userId) window.location.href = 'login.html';
+    }
+
+    async function loadDashboard() {
+        document.getElementById('userId').textContent = userId;
+        try {
+            const res = await fetch(`${API_URL}/get-details/${userId}`);
+            const data = await res.json();
+            if (document.getElementById('welcomeText')) document.getElementById('welcomeText').textContent = `Welcome, ${data.username}`;
+            if (document.getElementById('balance')) document.getElementById('balance').textContent = data.balance.toFixed(2);
+            loadGraphData();
+        } catch {
+            showMessage('dashMessage', 'VBS Sync Interrupted', 'error');
+        }
+    }
+
+    async function loadGraphData() {
+        try {
+            const r = await fetch(`${API_URL}/passbook/${userId}`);
+            const transactions = await r.json();
+            const plotData = transactions.slice(-7);
+            const labels = plotData.map(t => new Date(t.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }));
+            const balances = plotData.map(t => t.currBalance);
+            renderVBSChart(labels, balances);
+        } catch (error) {
+            console.error("VBS Analytic Error:", error);
+        }
+    }
+
+    function renderVBSChart(labels, balances) {
+        const ctx = document.getElementById('vbsTrendChart').getContext('2d');
+        if(vbsChart) vbsChart.destroy();
+
+        vbsChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Liquidity',
+                    data: balances,
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderWidth: 4,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 5,
+                    pointBackgroundColor: '#3b82f6',
+                    pointBorderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: false, grid: { color: 'rgba(0,0,0,0.03)' }, ticks: { font: { size: 10, weight: '600' } } },
+                    x: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } }
+                }
+            }
+        });
+    }
+
+    function openWithdrawModal() { document.getElementById('withdrawModal').classList.add('show'); }
+    function closeWithdrawModal() { document.getElementById('withdrawModal').classList.remove('show'); document.getElementById('withdrawForm').reset(); }
+    function openDepositModal() { document.getElementById('depositModal').classList.add('show'); }
+    function closeDepositModal() { document.getElementById('depositModal').classList.remove('show'); document.getElementById('depositForm').reset(); }
+    function openTransferModal() { document.getElementById('transferModal').classList.add('show'); }
+    function closeTransferModal() { document.getElementById('transferModal').classList.remove('show'); document.getElementById('transferForm').reset(); }
+    function openUpdateModal() { document.getElementById('updateModal').classList.add('show'); }
+    function closeUpdateModal() { document.getElementById('updateModal').classList.remove('show'); document.getElementById('updateForm').reset(); }
+
+    function showMessage(elementId, message, type) {
+        const messageEl = document.getElementById(elementId);
+        messageEl.textContent = message;
+        messageEl.className = `message ${type} show`;
+        setTimeout(() => messageEl.classList.remove('show'), 3000);
+    }
+
+    document.getElementById('withdrawForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = { id: parseInt(userId), amount: parseFloat(document.getElementById('withdrawAmount').value) };
+        try {
+            const res = await fetch(`${API_URL}/withdraw`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+            const result = await res.text();
+            if (result && result.toLowerCase().includes('withdrawal')) {
+                showMessage('dashMessage', 'Ledger Adjusted: Withdrawal Successful', 'success'); closeWithdrawModal(); loadDashboard();
+            } else showMessage('dashMessage', result, 'error');
+        } catch { showMessage('dashMessage', 'Logic error', 'error'); }
+    });
+
+    document.getElementById('depositForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = { id: parseInt(userId), amount: parseFloat(document.getElementById('depositAmount').value) };
+        try {
+            const res = await fetch(`${API_URL}/deposit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+            const result = await res.text();
+            if (result && result.toLowerCase().includes('deposit')) {
+                showMessage('dashMessage', 'Ledger Adjusted: Funds Deposited', 'success'); closeDepositModal(); loadDashboard();
+            } else showMessage('dashMessage', result, 'error');
+        } catch { showMessage('dashMessage', 'Logic error', 'error'); }
+    });
+
+    document.getElementById('transferForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = { id: parseInt(userId), amount: parseFloat(document.getElementById('transferAmount').value), username: document.getElementById('transferUsername').value };
+        try {
+            const res = await fetch(`${API_URL}/transfer`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+            const result = await res.text();
+            if (res.ok && result.toLowerCase().includes('successfully')) {
+                showMessage('dashMessage', 'Secure Transfer Complete', 'success'); closeTransferModal(); loadDashboard();
+            } else showMessage('dashMessage', result, 'error');
+        } catch { showMessage('dashMessage', 'Logic error', 'error'); }
+    });
+
+    document.getElementById('updateForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = { id: parseInt(userId), key: document.getElementById('updateKey').value, value: document.getElementById('updateValue').value };
+        try {
+            const res = await fetch(`${API_URL}/update`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+            const result = await res.text();
+            if (res.ok && result.toLowerCase().includes('successfully')) {
+                showMessage('dashMessage', 'VBS Profile Sync: Updated', 'success'); closeUpdateModal(); loadDashboard();
+            } else showMessage('dashMessage', result, 'error');
+        } catch { showMessage('dashMessage', 'Logic error', 'error'); }
+    });
+
+    function validateUserAccess() {
+        const storedId = localStorage.getItem("userId");
+        const params = new URLSearchParams(window.location.search);
+        const urlId = params.get("id");
+        if (!storedId) { window.location.href = "login.html"; return; }
+        if (urlId && urlId !== storedId) { alert("Security Exception: Access Denied"); window.location.href = "login.html"; return; }
+        userId = storedId;
+        window.history.replaceState({}, document.title, "dashboard.html");
+    }
+
+    function logout() { window.location.href = 'home.html'; }
+    function goToPassbook() { window.location.href = `passbook.html?id=${userId}&role=${localStorage.getItem('role') || 'customer'}`; }
+
+    window.addEventListener('DOMContentLoaded', () => { validateUserAccess(); loadDashboard(); });
+    window.addEventListener('click', (e) => {
+        ['withdrawModal', 'depositModal', 'transferModal', 'updateModal'].forEach(m => {
+            if (e.target === document.getElementById(m)) document.getElementById(m).classList.remove('show');
+        });
+    });
+</script>
+</body>
+</html>

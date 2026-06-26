@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="VBS Admin Panel - Secure Virtual Banking System Management Interface with Glass-morphism UI and Real-time Wealth Analytics">
+    <title>VBS Admin | Secure Management Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* --- BRANDING & GLASS-MORPHISM CSS --- */
+        :root {
+            --vbs-primary: #0f172a;
+            --vbs-accent: #2563eb;
+            --vbs-success: #059669;
+            --vbs-danger: #dc2626;
+            --vbs-text: #1e293b;
+            --vbs-bg: #f1f5f9;
+            /* Semi-transparent glass colors */
+            --glass-white: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --vbs-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top right, #e2e8f0, #f8fafc);
+            color: var(--vbs-text);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* Semantic Layout */
+        header {
+            background: var(--vbs-primary);
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; }
+        header h1 span { color: var(--vbs-accent); }
+
+        nav {
+            background: #1e293b;
+            padding: 0.75rem 2rem;
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .nav-link {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover { color: white; }
+
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        h2 { color: var(--vbs-primary); font-size: 1.875rem; margin-bottom: 1.5rem; font-weight: 800; }
+
+        /* --- GLASS-MORPHISM COMPONENTS --- */
+        .glass-card {
+            background: var(--glass-white);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+            box-shadow: var(--vbs-shadow);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-label { font-size: 0.75rem; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+        .stat-value { font-size: 1.5rem; font-weight: 800; color: var(--vbs-primary); margin-top: 0.5rem; }
+
+        /* Analytics Section */
+        .analytics-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-box {
+            height: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Form Controls */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        input, select {
+            padding: 0.625rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.625rem;
+            font-size: 0.875rem;
+            min-width: 200px;
+            background: white;
+        }
+
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.625rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.025em;
+        }
+
+        .btn-primary { background: var(--vbs-accent); color: white; }
+        .btn-success { background: var(--vbs-success); color: white; }
+        .btn-danger { background: var(--vbs-danger); color: white; }
+        .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+        /* Accessible Glass Table */
+        .table-wrapper {
+            background: var(--glass-white);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { background: rgba(241, 245, 249, 0.6); padding: 1.25rem 1rem; font-size: 0.75rem; text-transform: uppercase; color: #475569; font-weight: 800; }
+        td { padding: 1rem; border-top: 1px solid rgba(0,0,0,0.05); font-size: 0.875rem; }
+        tbody tr:hover { background: rgba(255, 255, 255, 0.5); }
+
+        .badge {
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .badge-admin { background: #fee2e2; color: #b91c1c; }
+        .badge-user { background: #dcfce7; color: #15803d; }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(6px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal.show { display: flex; }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 1.25rem;
+            width: 90%;
+            max-width: 480px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+
+        .message { padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem; display: none; font-weight: 600; text-align: center; font-size: 0.875rem; }
+        .message.success { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .message.error { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+        @media (max-width: 992px) {
+            .analytics-container { grid-template-columns: 1fr; }
+            .chart-box { height: 280px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>VBS <span>ADMIN</span></h1>
+    <div>
+        <button class="btn btn-danger" onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<nav>
+    <button class="nav-link" onclick="goToHistory()">Transaction History</button>
+</nav>
+
+<main>
+    <div id="adminMessage" class="message"></div>
+
+    <section>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2>System Overview</h2>
+            <button class="btn btn-success" onclick="openAddUserModal()">+ Add New User</button>
+        </div>
+
+        <div class="analytics-container">
+            <div class="glass-card chart-box">
+                <p class="stat-label" style="margin-bottom: 1rem; align-self: flex-start;">Wealth Distribution</p>
+                <canvas id="vbsWealthChart"></canvas>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Users</div>
+                    <div class="stat-value" id="totalUsers">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Vault Balance</div>
+                    <div class="stat-value">₹<span id="totalBalance">0</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Average Account Worth</div>
+                    <div class="stat-value">₹<span id="avgBalance">0</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Active Cash Flow</div>
+                    <div class="stat-value" id="activeUsers">0</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="glass-card controls">
+        <input type="text" id="searchInput" placeholder="Search by username..." aria-label="Search users">
+        <button class="btn btn-primary" onclick="searchUsers()">Search</button>
+        <select id="sortBy" onchange="applySort()">
+            <option value="id">Sort by ID</option>
+            <option value="name">Sort by Name</option>
+            <option value="balance">Sort by Balance</option>
+        </select>
+        <select id="sortOrder" onchange="applySort()">
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+        </select>
+    </section>
+
+    <section class="table-wrapper">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Balance</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="usersTableBody">
+            <tr><td colspan="6" style="text-align: center; padding: 4rem; color: #64748b; font-weight: 500;">Accessing Secure Banking Ledger...</td></tr>
+            </tbody>
+        </table>
+    </section>
+    <div id="paginationControls" style="display: flex; justify-content: center; gap: 0.5rem; margin-top: 1.5rem;"></div>
+</main>
+
+<div id="viewUserModal" class="modal" role="dialog">
+    <div class="modal-content">
+        <h2 style="font-size: 1.25rem;">User Profile Detail</h2>
+        <div id="userDetailsContent" style="margin: 1.5rem 0; padding: 1.25rem; background: #f8fafc; border-radius: 0.75rem; border: 1px solid #e2e8f0;"></div>
+        <button class="btn btn-primary" style="width: 100%;" onclick="closeViewUserModal()">Close</button>
+    </div>
+</div>
+
+<div id="addUserModal" class="modal" role="dialog">
+    <div class="modal-content">
+        <h2 style="font-size: 1.25rem;">Create VBS Account</h2>
+        <form id="addUserForm" onsubmit="handleAddUser(event)">
+            <div class="form-group">
+                <label for="addName">Full Name</label>
+                <input type="text" id="addName" name="name" required>
+            </div>
+            <div class="form-group">
+                <label for="addUsername">Username</label>
+                <input type="text" id="addUsername" name="username" required>
+            </div>
+            <div class="form-group">
+                <label for="addEmail">Email</label>
+                <input type="email" id="addEmail" name="email" required>
+            </div>
+            <div class="form-group">
+                <label for="addPassword">Security Password</label>
+                <input type="password" id="addPassword" name="password" required>
+            </div>
+            <div class="form-group">
+                <label for="addBalance">Initial Deposit (₹)</label>
+                <input type="number" id="addBalance" name="balance" required min="0" step="0.01">
+            </div>
+            <div class="form-group">
+                <label for="addRole">System Role</label>
+                <select id="addRole" name="role" required>
+                    <option value="customer">Customer</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+                <button type="button" class="btn" style="background: #e2e8f0; flex: 1;" onclick="closeAddUserModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary" style="flex: 2;">Verify & Create</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="deleteConfirmDialog" class="modal">
+    <div class="modal-content" style="text-align: center;">
+        <h2 style="color: var(--vbs-danger); font-size: 1.25rem;">Permanent Deletion</h2>
+        <p id="deleteConfirmText" style="margin: 1rem 0; color: #64748b; font-size: 0.875rem;">Are you sure you want to remove this account from VBS? This cannot be undone.</p>
+        <div style="display: flex; gap: 0.75rem;">
+            <button class="btn" style="background: #e2e8f0; flex: 1;" onclick="closeDeleteConfirm()">Cancel</button>
+            <button class="btn btn-danger" style="flex: 1;" onclick="deleteUser()">Delete Forever</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* --- STRICT BACKEND LOGIC PRESERVATION --- */
+    const API_URL = 'http://localhost:8081';
+    let userId = null;
+    let allUsers = [];
+    let filteredUsers = [];
+    let wealthChart = null; // Chart instance
+    const itemsPerPage = 10;
+    let currentPage = 1;
+    let currentSortBy = 'id';
+    let currentSortOrder = 'asc';
+
+    function getUserIdFromURL() {
+        const params = new URLSearchParams(window.location.search);
+        userId = localStorage.getItem("userId") || params.get('id');
+        const role = (localStorage.getItem("role") || params.get('role') || '').toLowerCase();
+        if (!userId) { window.location.href = 'login.html'; return; }
+        if (role !== 'admin') { alert("Access Denied"); window.location.href = 'login.html'; }
+    }
+
+    async function loadAllUsers(sortBy = 'id', order = 'asc') {
+        try {
+            const response = await fetch(`${API_URL}/users?sortBy=${sortBy}&order=${order}`);
+            if (!response.ok) throw new Error();
+            allUsers = await response.json();
+            filteredUsers = [...allUsers];
+            currentSortBy = sortBy;
+            currentSortOrder = order;
+            updateStatistics();
+            updateWealthChart(); // UPDATE CHART ON DATA LOAD
+            displayUsers(filteredUsers);
+        } catch (e) { displayErrorState(); }
+    }
+
+    function updateStatistics() {
+        const totalUsers = allUsers.length;
+        const totalBalance = allUsers.reduce((sum, u) => sum + u.balance, 0);
+        document.getElementById('totalUsers').textContent = totalUsers;
+        document.getElementById('totalBalance').textContent = totalBalance.toLocaleString('en-IN');
+        document.getElementById('avgBalance').textContent = (totalUsers > 0 ? totalBalance / totalUsers : 0).toLocaleString('en-IN', {maximumFractionDigits: 2});
+        document.getElementById('activeUsers').textContent = allUsers.filter(u => u.balance > 0).length;
+    }
+
+    /* --- NEW FEATURE: WEALTH DISTRIBUTION CHART LOGIC --- */
+    function updateWealthChart() {
+        const high = allUsers.filter(u => u.balance >= 50000).length;
+        const mid = allUsers.filter(u => u.balance < 50000 && u.balance >= 5000).length;
+        const low = allUsers.filter(u => u.balance < 5000).length;
+
+        const ctx = document.getElementById('vbsWealthChart').getContext('2d');
+
+        if (wealthChart) { wealthChart.destroy(); }
+
+        wealthChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['High Net Worth', 'Standard', 'Entry Level'],
+                datasets: [{
+                    data: [high, mid, low],
+                    backgroundColor: ['#2563eb', '#10b981', '#cbd5e1'],
+                    hoverOffset: 4,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { font: { size: 10, weight: '600' }, padding: 15 }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+    }
+
+    function applySort() {
+        currentPage = 1;
+        loadAllUsers(document.getElementById('sortBy').value, document.getElementById('sortOrder').value);
+    }
+
+    async function searchUsers() {
+        const term = document.getElementById('searchInput').value.trim();
+        if (!term) { loadAllUsers(currentSortBy, currentSortOrder); return; }
+        try {
+            const res = await fetch(`${API_URL}/users/${encodeURIComponent(term)}`);
+            filteredUsers = await res.json();
+            currentPage = 1;
+            displayUsers(filteredUsers);
+        } catch (e) { displayUsers([]); }
+    }
+
+    function displayUsers(users) {
+        const tableBody = document.getElementById('usersTableBody');
+        const start = (currentPage - 1) * itemsPerPage;
+        const slice = users.slice(start, start + itemsPerPage);
+
+        if (users.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem;">No matching accounts found.</td></tr>';
+            return;
+        }
+
+        tableBody.innerHTML = slice.map(u => `
+            <tr>
+                <td style="font-weight: 800; color: var(--vbs-accent);">#${u.id}</td>
+                <td style="font-weight: 600;">${u.name}</td>
+                <td>${u.username}</td>
+                <td><span class="badge badge-${u.role === 'admin' ? 'admin' : 'user'}">${u.role}</span></td>
+                <td style="font-weight: 800; color: var(--vbs-primary);">₹${u.balance.toFixed(2)}</td>
+                <td>
+                    <button class="btn btn-primary" style="padding: 4px 8px; font-size: 0.7rem;" onclick="viewUser(${u.id})">Profile</button>
+                    <button class="btn btn-danger" style="padding: 4px 8px; font-size: 0.7rem;" onclick="confirmDeleteUser(${u.id}, '${u.name}')">Delete</button>
+                </td>
+            </tr>
+        `).join('');
+
+        const pages = Math.ceil(users.length / itemsPerPage);
+        document.getElementById('paginationControls').innerHTML = pages > 1 ?
+            `<button class="btn" style="background: white; border: 1px solid #ddd;" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>Prev</button>
+             <span style="padding: 0.5rem; font-weight:700; font-size: 0.8rem;">${currentPage} / ${pages}</span>
+             <button class="btn" style="background: white; border: 1px solid #ddd;" onclick="goToPage(${currentPage + 1})" ${currentPage === pages ? 'disabled' : ''}>Next</button>` : '';
+    }
+
+    function goToPage(p) { currentPage = p; displayUsers(filteredUsers); }
+
+    function viewUser(id) {
+        const u = allUsers.find(x => x.id === id);
+        if (!u) return;
+        document.getElementById('userDetailsContent').innerHTML = `
+            <p style="margin-bottom: 0.6rem;"><strong>Customer ID:</strong> #${u.id}</p>
+            <p style="margin-bottom: 0.6rem;"><strong>Full Name:</strong> ${u.name}</p>
+            <p style="margin-bottom: 0.6rem;"><strong>Email Address:</strong> ${u.email}</p>
+            <p><strong>Username:</strong> ${u.username}</p>
+        `;
+        document.getElementById('viewUserModal').classList.add('show');
+    }
+
+    function closeViewUserModal() { document.getElementById('viewUserModal').classList.remove('show'); }
+    function openAddUserModal() { document.getElementById('addUserModal').classList.add('show'); }
+    function closeAddUserModal() { document.getElementById('addUserModal').classList.remove('show'); }
+
+    async function handleAddUser(e) {
+        e.preventDefault();
+        const data = {
+            id: 0, name: document.getElementById('addName').value, username: document.getElementById('addUsername').value,
+            email: document.getElementById('addEmail').value, password: document.getElementById('addPassword').value,
+            balance: parseFloat(document.getElementById('addBalance').value), role: document.getElementById('addRole').value
+        };
+        try {
+            const res = await fetch(`${API_URL}/add/${userId}`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+            });
+            if (!res.ok) throw new Error();
+            showMessage('adminMessage', 'Account successfully created and added to VBS.', 'success');
+            closeAddUserModal(); loadAllUsers();
+        } catch (err) { showMessage('adminMessage', 'Failed to create account. Connection error.', 'error'); }
+    }
+
+    let delId = null;
+    function confirmDeleteUser(id, name) {
+        delId = id;
+        document.getElementById('deleteConfirmText').textContent = `Are you sure you want to delete ${name}? This action is permanent.`;
+        document.getElementById('deleteConfirmDialog').classList.add('show');
+    }
+    function closeDeleteConfirm() { document.getElementById('deleteConfirmDialog').classList.remove('show'); }
+
+    async function deleteUser() {
+        try {
+            const res = await fetch(`${API_URL}/delete-user/${delId}/admin/${userId}`, { method: 'DELETE' });
+            const msg = await res.text();
+            alert(msg); closeDeleteConfirm(); loadAllUsers();
+        } catch (e) { alert("Error deleting user."); }
+    }
+
+    function showMessage(id, m, type) {
+        const el = document.getElementById(id);
+        el.textContent = m; el.className = `message ${type}`;
+        setTimeout(() => el.className = 'message', 3000);
+    }
+
+    function logout() { window.location.href = 'home.html'; }
+    function goToHistory() { window.location.href = `history.html?id=${userId}&role=admin`; }
+
+    window.addEventListener('DOMContentLoaded', () => { getUserIdFromURL(); loadAllUsers(); });
+</script>
+</body>
+</html>
